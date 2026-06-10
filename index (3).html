@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro de Eleitores</title>
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-hover: #1d4ed8;
+            --danger-color: #dc2626;
+            --success-color: #16a34a;
+            --bg-color: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-color: #1f2937;
+            --border-color: #e5e7eb;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px; /* Aumentado para acomodar mais colunas */
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            color: var(--primary-color);
+            font-size: 2rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .card h2 {
+            margin-bottom: 20px;
+            font-size: 1.25rem;
+            color: var(--text-color);
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #4b5563;
+        }
+
+        .form-group input {
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+            margin-top: 24px;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-success {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #15803d;
+        }
+
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: white;
+            padding: 6px 12px;
+            font-size: 0.875rem;
+        }
+
+        .btn-danger:hover {
+            background-color: #b91c1c;
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            min-width: 800px; /* Garante que a tabela não fique espremida em telas pequenas */
+        }
+
+        th, td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background-color: #f9fafb;
+            font-weight: 600;
+            color: #4b5563;
+            white-space: nowrap;
+        }
+
+        tr:hover {
+            background-color: #f9fafb;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #6b7280;
+            font-style: italic;
+        }
+
+        @media (max-width: 600px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .table-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>📋 Sistema de Cadastro de Eleitores</h1>
+        <p>Gerencie os dados de forma simples e exporte para Excel.</p>
+    </header>
+
+    <!-- Formulário de Cadastro -->
+    <div class="card">
+        <h2>Novo Cadastro</h2>
+        <form id="voterForm">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="nome">Nome Completo *</label>
+                    <input type="text" id="nome" required placeholder="Ex: João da Silva">
+                </div>
+                <div class="form-group">
+                    <label for="whatsapp">WhatsApp *</label>
+                    <input type="tel" id="whatsapp" required placeholder="(00) 00000-0000" maxlength="15">
+                </div>
+                <div class="form-group">
+                    <label for="bairro">Bairro *</label>
+                    <input type="text" id="bairro" required placeholder="Ex: Centro">
+                </div>
+                <div class="form-group">
+                    <label for="dataNascimento">Data de Nascimento *</label>
+                    <input type="date" id="dataNascimento" required>
+                </div>
+                <div class="form-group">
+                    <label for="nomeApoiador">Nome do Apoiador</label>
+                    <input type="text" id="nomeApoiador" placeholder="Ex: Maria Oliveira">
+                </div>
+                <div class="form-group">
+                    <label for="colegioEleitoral">Colégio Eleitoral</label>
+                    <input type="text" id="colegioEleitoral" placeholder="Ex: Escola Estadual X">
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">➕ Cadastrar Eleitor</button>
+        </form>
+    </div>
+
+    <!-- Planilha de Eleitores -->
+    <div class="card">
+        <div class="table-header">
+            <h2>Eleitores Cadastrados (<span id="totalCount">0</span>)</h2>
+            <button onclick="exportToExcel()" class="btn btn-success">📥 Exportar para Excel</button>
+        </div>
+        <div class="table-container">
+            <table id="votersTable">
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>WhatsApp</th>
+                        <th>Bairro</th>
+                        <th>Data de Nasc.</th>
+                        <th>Nome do Apoiador</th>
+                        <th>Colégio Eleitoral</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="votersTableBody">
+                    <!-- Os dados serão inseridos aqui via JavaScript -->
+                </tbody>
+            </table>
+            <div id="emptyState" class="empty-state">
+                Nenhum eleitor cadastrado ainda.
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Chave para armazenamento no LocalStorage
+    const STORAGE_KEY = 'cadastro_eleitores_db_v2';
+
+    // Carrega os dados ao iniciar a página
+    document.addEventListener('DOMContentLoaded', () => {
+        renderTable();
+        setupWhatsAppMask();
+    });
+
+    // Máscara para o campo WhatsApp
+    function setupWhatsAppMask() {
+        const whatsappInput = document.getElementById('whatsapp');
+        whatsappInput.addEventListener('input', function (e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length > 11) value = value.slice(0, 11);
+            
+            if (value.length > 7) {
+                value = `(${value.slice(0, 2)}) ${value.slice(2, 7)}-${value.slice(7)}`;
+            } else if (value.length > 2) {
+                value = `(${value.slice(0, 2)}) ${value.slice(2)}`;
+            } else if (value.length > 0) {
+                value = `(${value}`;
+            }
+            e.target.value = value;
+        });
+    }
+
+    // Manipula o envio do formulário
+    document.getElementById('voterForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        const nome = document.getElementById('nome').value.trim();
+        const whatsapp = document.getElementById('whatsapp').value.trim();
+        const bairro = document.getElementById('bairro').value.trim();
+        const dataNascimento = document.getElementById('dataNascimento').value;
+        const nomeApoiador = document.getElementById('nomeApoiador').value.trim();
+        const colegioEleitoral = document.getElementById('colegioEleitoral').value.trim();
+
+        const newVoter = {
+            id: Date.now(), // ID único baseado no timestamp
+            nome,
+            whatsapp,
+            bairro,
+            dataNascimento,
+            nomeApoiador,
+            colegioEleitoral
+        };
+
+        const voters = getVoters();
+        voters.push(newVoter);
+        saveVoters(voters);
+
+        // Limpa o formulário e atualiza a tabela
+        this.reset();
+        renderTable();
+        
+        // Feedback visual simples
+        alert('Eleitor cadastrado com sucesso!');
+    });
+
+    // Obtém a lista de eleitores do LocalStorage
+    function getVoters() {
+        const data = localStorage.getItem(STORAGE_KEY);
+        return data ? JSON.parse(data) : [];
+    }
+
+    // Salva a lista de eleitores no LocalStorage
+    function saveVoters(voters) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(voters));
+    }
+
+    // Exclui um eleitor pelo ID
+    function deleteVoter(id) {
+        if (confirm('Tem certeza que deseja excluir este eleitor?')) {
+            let voters = getVoters();
+            voters = voters.filter(v => v.id !== id);
+            saveVoters(voters);
+            renderTable();
+        }
+    }
+
+    // Formata a data de YYYY-MM-DD para DD/MM/YYYY
+    function formatDate(dateString) {
+        if (!dateString) return '-';
+        const [ano, mes, dia] = dateString.split('-');
+        return `${dia}/${mes}/${ano}`;
+    }
+
+    // Renderiza a tabela com os dados
+    function renderTable() {
+        const voters = getVoters();
+        const tbody = document.getElementById('votersTableBody');
+        const emptyState = document.getElementById('emptyState');
+        const table = document.getElementById('votersTable');
+        const totalCount = document.getElementById('totalCount');
+
+        tbody.innerHTML = '';
+        totalCount.textContent = voters.length;
+
+        if (voters.length === 0) {
+            table.style.display = 'none';
+            emptyState.style.display = 'block';
+            return;
+        }
+
+        table.style.display = 'table';
+        emptyState.style.display = 'none';
+
+        voters.forEach(voter => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${escapeHtml(voter.nome)}</td>
+                <td>${escapeHtml(voter.whatsapp)}</td>
+                <td>${escapeHtml(voter.bairro)}</td>
+                <td>${formatDate(voter.dataNascimento)}</td>
+                <td>${escapeHtml(voter.nomeApoiador || '-')}</td>
+                <td>${escapeHtml(voter.colegioEleitoral || '-')}</td>
+                <td>
+                    <button class="btn btn-danger" onclick="deleteVoter(${voter.id})">Excluir</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    // Previne ataques de XSS simples
+    function escapeHtml(text) {
+        if (!text) return '';
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    // Exporta os dados para CSV (compatível com Excel)
+    function exportToExcel() {
+        const voters = getVoters();
+        
+        if (voters.length === 0) {
+            alert('Não há dados para exportar.');
+            return;
+        }
+
+        // BOM (Byte Order Mark) para garantir que o Excel abra com acentos corretos (UTF-8)
+        let csvContent = "\uFEFF"; 
+        
+        // Cabeçalho (usando ponto e vírgula como separador, padrão no Excel em português)
+        csvContent += "Nome;WhatsApp;Bairro;Data de Nascimento;Nome do Apoiador;Colégio Eleitoral\n";
+
+        voters.forEach(v => {
+            // Envolve os campos em aspas duplas para evitar problemas com vírgulas ou ponto e vírgula nos dados
+            const nome = `"${(v.nome || '').replace(/"/g, '""')}"`;
+            const whatsapp = `"${(v.whatsapp || '').replace(/"/g, '""')}"`;
+            const bairro = `"${(v.bairro || '').replace(/"/g, '""')}"`;
+            const data = `"${formatDate(v.dataNascimento)}"`;
+            const nomeApoiador = `"${(v.nomeApoiador || '').replace(/"/g, '""')}"`;
+            const colegioEleitoral = `"${(v.colegioEleitoral || '').replace(/"/g, '""')}"`;
+            
+            csvContent += `${nome};${whatsapp};${bairro};${data};${nomeApoiador};${colegioEleitoral}\n`;
+        });
+
+        // Cria o blob e o link de download
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement("a");
+        const url = URL.createObjectURL(blob);
+        
+        // Nome do arquivo com a data atual
+        const today = new Date().toISOString().slice(0, 10);
+        link.setAttribute("href", url);
+        link.setAttribute("download", `eleitores_cadastrados_${today}.csv`);
+        
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+</script>
+
+</body>
+</html>
